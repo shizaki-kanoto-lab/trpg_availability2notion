@@ -205,17 +205,25 @@
     .site-nav .theme-toggle { margin-left: 4px; }
     @media (max-width: 480px) { .site-nav .logo .name { display: none; } }
 
-    /* 見出しの飾り。スマホでは「03 できること」の1行、広い画面では六角形のアイコン・番号・英語の小見出しを付ける。色は各ページの配色から取る */
+    /* 見出しの飾り（六角形のアイコン・番号・英語の小見出し）。スマホではアイコンの右に「03 できること」と英語を2段で置く。色は各ページの配色から取る */
     main { counter-reset: sec; }
-    .sec-head { counter-increment: sec; display: flex; align-items: baseline; gap: 12px; margin: 0 0 20px; }
+    .sec-head { counter-increment: sec; display: grid; grid-template-columns: auto auto 1fr; column-gap: 8px; align-items: baseline; margin: 0 0 20px; }
     .sec-head::before {
-      content: counter(sec, decimal-leading-zero); flex: none;
-      font: 700 1.75rem/1 "Outfit", system-ui, sans-serif; letter-spacing: -.02em;
+      content: counter(sec, decimal-leading-zero); grid-area: 1 / 2; width: max-content;
+      font: 700 1.5rem/1 "Outfit", system-ui, sans-serif; letter-spacing: -.02em;
       background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--accent)));
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .sec-head h2 { margin: 0; }
-    .sec-head .mark, .sec-head .en { display: none; }
+    .sec-head .mark {
+      grid-area: 1 / 1 / 3 / 2; align-self: center; display: grid; place-items: center; width: 42px; height: 48px; margin-right: 4px;
+      clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, var(--bg)), color-mix(in srgb, var(--accent) 34%, var(--bg)));
+      color: var(--primary);
+    }
+    .sec-head .mark svg { width: 20px; height: 20px; }
+    .sec-head h2 { grid-area: 1 / 3; margin: 0; line-height: 1.4; }
+    .sec-head .en { grid-area: 2 / 2 / 3 / 4; margin: 0; font: 700 .75rem/1.5 "Outfit", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    @media (max-width: 480px) { .sec-head h2 { font-size: 1.25rem; letter-spacing: 0; } }
 
     /* 広い画面では見出しを左、本文を右に置く（本文の幅は約850px） */
     @media (min-width: 1080px) {
@@ -227,17 +235,12 @@
       main section > .wrap > * { grid-column: 2; min-width: 0; }
       main section > .wrap > .sec-head { grid-column: 1; position: sticky; top: 92px; align-self: start; margin: 0; }
       .sec-body > .shot { margin-left: 0; }
-      .sec-head { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; }
-      .sec-head::before { grid-area: 1 / 2; width: max-content; margin-bottom: 12px; font-size: 2.5rem; }
-      .sec-head .mark {
-        grid-area: 1 / 1; display: grid; place-items: center; width: 56px; height: 64px; margin-bottom: 12px;
-        clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-        background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, var(--bg)), color-mix(in srgb, var(--accent) 34%, var(--bg)));
-        color: var(--primary);
-      }
+      .sec-head { grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+      .sec-head::before { margin-bottom: 12px; font-size: 2.5rem; }
+      .sec-head .mark { grid-area: 1 / 1; width: 56px; height: 64px; margin: 0 0 12px; }
       .sec-head .mark svg { width: 28px; height: 28px; }
-      .sec-head h2, .sec-head .en { grid-column: 1 / -1; }
-      .sec-head .en { display: block; margin: 4px 0 0; font: 700 .75rem/1.5 "Outfit", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+      .sec-head h2 { grid-area: 2 / 1 / 3 / 3; }
+      .sec-head .en { grid-area: 3 / 1 / 4 / 3; margin-top: 4px; }
     }
   </style>
 </head>
