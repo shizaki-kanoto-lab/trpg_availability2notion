@@ -95,7 +95,7 @@
     }
     a { color: var(--primary); }
     code { font-size: .92em; padding: 1px 6px; border-radius: 6px; background: var(--tip-bg); }
-    .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 24px); }
 
     header.hero { padding: 56px 0 36px; }
     .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
@@ -204,6 +204,44 @@
     .site-nav ul a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
     .site-nav .theme-toggle { margin-left: 4px; }
     @media (max-width: 480px) { .site-nav .logo .name { display: none; } }
+
+    /* 見出しの飾り（六角形のアイコン・番号・英語の小見出し）。スマホではアイコンの右に「03 できること」と英語を2段で置く。色は各ページの配色から取る */
+    main { counter-reset: sec; }
+    .sec-head { counter-increment: sec; display: grid; grid-template-columns: auto auto 1fr; column-gap: 8px; align-items: baseline; margin: 0 0 20px; }
+    .sec-head::before {
+      content: counter(sec, decimal-leading-zero); grid-area: 1 / 2; width: max-content;
+      font: 700 1.5rem/1 "Outfit", system-ui, sans-serif; letter-spacing: -.02em;
+      background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--accent)));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .sec-head .mark {
+      grid-area: 1 / 1 / 3 / 2; align-self: center; display: grid; place-items: center; width: 42px; height: 48px; margin-right: 4px;
+      clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, var(--bg)), color-mix(in srgb, var(--accent) 34%, var(--bg)));
+      color: var(--primary);
+    }
+    .sec-head .mark svg { width: 20px; height: 20px; }
+    .sec-head h2 { grid-area: 1 / 3; margin: 0; line-height: 1.4; }
+    .sec-head .en { grid-area: 2 / 2 / 3 / 4; margin: 0; font: 700 .75rem/1.5 "Outfit", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    @media (max-width: 480px) { .sec-head h2 { font-size: 1.25rem; letter-spacing: 0; } }
+
+    /* 広い画面では見出しを左、本文を右に置く（本文の幅は約850px） */
+    @media (min-width: 1080px) {
+      header.hero { padding: 80px 0 64px; }
+      .hero-grid { gap: 64px; }
+      .hero h1 { font-size: 2.75rem; }
+      main section { padding: 48px 0; }
+      main section > .wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 64px; }
+      main section > .wrap > * { grid-column: 2; min-width: 0; }
+      main section > .wrap > .sec-head { grid-column: 1; position: sticky; top: 92px; align-self: start; margin: 0; }
+      .sec-body > .shot { margin-left: 0; }
+      .sec-head { grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+      .sec-head::before { margin-bottom: 12px; font-size: 2.5rem; }
+      .sec-head .mark { grid-area: 1 / 1; width: 56px; height: 64px; margin: 0 0 12px; }
+      .sec-head .mark svg { width: 28px; height: 28px; }
+      .sec-head h2 { grid-area: 2 / 1 / 3 / 3; }
+      .sec-head .en { grid-area: 3 / 1 / 4 / 3; margin-top: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -254,66 +292,84 @@
   <main>
     <section>
       <div class="wrap">
-        <h2>しくみ</h2>
-        <ol class="flow">
-          <li>
-            <h3>空き枠を判定</h3>
-            <p>Web アプリを開くと、カレンダーの予定から各日の朝・昼・夜が空いているかを判定します。</p>
-          </li>
-          <li>
-            <h3>確認して登録</h3>
-            <p>判定結果の表を見て、登録したい日を選んでボタンを押すと Notion に登録されます。</p>
-          </li>
-          <li>
-            <h3>Discord に通知</h3>
-            <p>登録が終わると、空き枠表の URL を添えて Discord にお知らせします（任意）。</p>
-          </li>
-        </ol>
-        <div class="tip">自動で毎日書き換えるのではなく、<strong>判定結果を自分の目で確かめてから登録する</strong>作りです。カレンダーに入れていない予定がある日は、チェックを外して登録しないようにできます。</div>
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h6a3 3 0 0 1 3 3v6M6 9v9h6"/></svg></span>
+          <h2>しくみ</h2>
+          <p class="en" aria-hidden="true">How it works</p>
+        </div>
+        <div class="sec-body">
+          <ol class="flow">
+            <li>
+              <h3>空き枠を判定</h3>
+              <p>Web アプリを開くと、カレンダーの予定から各日の朝・昼・夜が空いているかを判定します。</p>
+            </li>
+            <li>
+              <h3>確認して登録</h3>
+              <p>判定結果の表を見て、登録したい日を選んでボタンを押すと Notion に登録されます。</p>
+            </li>
+            <li>
+              <h3>Discord に通知</h3>
+              <p>登録が終わると、空き枠表の URL を添えて Discord にお知らせします（任意）。</p>
+            </li>
+          </ol>
+          <div class="tip">自動で毎日書き換えるのではなく、<strong>判定結果を自分の目で確かめてから登録する</strong>作りです。カレンダーに入れていない予定がある日は、チェックを外して登録しないようにできます。</div>
+        </div>
       </div>
     </section>
 
     <section>
       <div class="wrap">
-        <h2>実際の画面</h2>
-        <figure class="shot">
-          <img src="screen.jpg" alt="空き枠をNotionに追加するツールの画面。取得期間とオプションの下に、日付ごとの朝・昼・夜の OK / NG が並び、下に「選択した空き枠をNotionに追加」ボタンがある" width="880" height="963" loading="lazy">
-          <figcaption>Web アプリを開いたところ。判定結果を確かめて、登録したい日にチェックを付けてから「選択した空き枠をNotionに追加」を押します。</figcaption>
-        </figure>
-        <figure class="shot wide">
-          <img src="notion.jpg" alt="登録先の Notion データベース。「セッション可能」の行が日付ごとに並び、朝・昼・夜の列に OK / NG が入っている" width="1333" height="471" loading="lazy">
-          <figcaption>登録先の Notion データベース。日付ごとに朝・昼・夜の OK / NG が入るので、ビューで「卓可能」「夜」などに絞って共有できます。</figcaption>
-        </figure>
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+          <h2>実際の画面</h2>
+          <p class="en" aria-hidden="true">Screens</p>
+        </div>
+        <div class="sec-body">
+          <figure class="shot">
+            <img src="screen.jpg" alt="空き枠をNotionに追加するツールの画面。取得期間とオプションの下に、日付ごとの朝・昼・夜の OK / NG が並び、下に「選択した空き枠をNotionに追加」ボタンがある" width="880" height="963" loading="lazy">
+            <figcaption>Web アプリを開いたところ。判定結果を確かめて、登録したい日にチェックを付けてから「選択した空き枠をNotionに追加」を押します。</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="notion.jpg" alt="登録先の Notion データベース。「セッション可能」の行が日付ごとに並び、朝・昼・夜の列に OK / NG が入っている" width="1333" height="471" loading="lazy">
+            <figcaption>登録先の Notion データベース。日付ごとに朝・昼・夜の OK / NG が入るので、ビューで「卓可能」「夜」などに絞って共有できます。</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
     <section>
       <div class="wrap">
-        <h2>できること</h2>
-        <div class="grid">
-          <div class="card">
-            <h3>朝・昼・夜で判定</h3>
-            <p>時間帯ごとに、予定が少しでも重なれば NG、空いていれば OK にします。</p>
-          </div>
-          <div class="card">
-            <h3>手で直してから登録</h3>
-            <p>OK / NG は押すだけで切り替わります。直したところは印が付くので分かります。</p>
-          </div>
-          <div class="card">
-            <h3>メモは残したまま更新</h3>
-            <p>同じ日付のページがあれば朝・昼・夜だけを書き換えるので、備考のメモは消えません。</p>
-          </div>
-          <div class="card">
-            <h3>通知は1日1回</h3>
-            <p>同じ日に何度登録し直しても、Discord への通知は1回だけです。</p>
-          </div>
-          <div class="card">
-            <h3>前日の夜を空けない</h3>
-            <p>特定の予定がある日の前夜を NG にできます（例：仕事の大事な日の前の夜）（任意）。</p>
-          </div>
-          <div class="card">
-            <h3>テンプレートを用意</h3>
-            <p>空き枠表の Notion テンプレートを複製すれば、すぐに使い始められます。</p>
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg></span>
+          <h2>できること</h2>
+          <p class="en" aria-hidden="true">Features</p>
+        </div>
+        <div class="sec-body">
+          <div class="grid">
+            <div class="card">
+              <h3>朝・昼・夜で判定</h3>
+              <p>時間帯ごとに、予定が少しでも重なれば NG、空いていれば OK にします。</p>
+            </div>
+            <div class="card">
+              <h3>手で直してから登録</h3>
+              <p>OK / NG は押すだけで切り替わります。直したところは印が付くので分かります。</p>
+            </div>
+            <div class="card">
+              <h3>メモは残したまま更新</h3>
+              <p>同じ日付のページがあれば朝・昼・夜だけを書き換えるので、備考のメモは消えません。</p>
+            </div>
+            <div class="card">
+              <h3>通知は1日1回</h3>
+              <p>同じ日に何度登録し直しても、Discord への通知は1回だけです。</p>
+            </div>
+            <div class="card">
+              <h3>前日の夜を空けない</h3>
+              <p>特定の予定がある日の前夜を NG にできます（例：仕事の大事な日の前の夜）（任意）。</p>
+            </div>
+            <div class="card">
+              <h3>テンプレートを用意</h3>
+              <p>空き枠表の Notion テンプレートを複製すれば、すぐに使い始められます。</p>
+            </div>
           </div>
         </div>
       </div>
@@ -321,67 +377,97 @@
 
     <section>
       <div class="wrap">
-        <h2>判定のルール</h2>
-        <table class="slots">
-          <thead><tr><th scope="col">時間帯</th><th scope="col">判定する時刻</th></tr></thead>
-          <tbody>
-            <tr><td>朝</td><td>9:00〜12:00</td></tr>
-            <tr><td>昼</td><td>13:00〜19:00</td></tr>
-            <tr><td>夜</td><td>21:00〜24:00</td></tr>
-          </tbody>
-        </table>
-        <ul class="check">
-          <li>終日の予定がある日は、朝・昼・夜すべて NG にします。</li>
-          <li>朝・昼・夜すべて NG の日は、一覧に出しません。</li>
-          <li>判定に使うのは自分が所有しているカレンダーだけです（祝日カレンダーなどは対象外）。決めたカレンダーを外すこともできます。</li>
-        </ul>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <h2>必要なもの</h2>
-        <ul class="check">
-          <li>Google アカウント（予定を入れているカレンダー）</li>
-          <li>Notion アカウント（空き枠表を置くワークスペース）</li>
-          <li>通知先の Discord サーバー（任意。Webhook を作れる権限が必要です）</li>
-        </ul>
-        <p>どれも無料で使えます。コードを書く必要はなく、ファイルを Google Apps Script に置いて設定するだけです。</p>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <h2>安全性について</h2>
-        <ul class="check">
-          <li>Notion のシークレットや Discord の Webhook URL は、自分の Apps Script の中にだけ保存します。作者を含め、ほかの人には送られません。</li>
-          <li>Web アプリは「自分のみ」がアクセスできる設定で公開します。カレンダーを読めるのは自分だけです。</li>
-          <li>Notion に書き込むのは、日付と朝・昼・夜の OK / NG だけです。予定のタイトルや中身は書き込みません。</li>
-        </ul>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <h2>はじめかた</h2>
-        <ol class="setup">
-          <li>Google Apps Script で新しいプロジェクトを作り、<code>src/</code> の3つのファイルを置く</li>
-          <li><a href="https://ivory-wednesday-73f.notion.site/Notion-4151b663c48f817cb125fc3b5ff2ffac">空き枠表のテンプレート</a>を、自分の Notion に複製する</li>
-          <li>Notion でインテグレーションを作り、空き枠表に接続する</li>
-          <li>スクリプト プロパティに、Notion のシークレットとデータベース ID を登録する（Discord に通知するなら Webhook URL も）</li>
-          <li><code>checkConfig</code> を実行して、設定を確かめる</li>
-          <li>「自分のみ」がアクセスできる Web アプリとしてデプロイし、開いた画面から登録する</li>
-        </ol>
-        <div class="tip">
-          詳しい手順と設定項目の一覧は、<a href="https://github.com/shizaki-kanoto-lab/trpg_availability2notion#セットアップ">GitHub の README</a> にまとめています。
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg></span>
+          <h2>判定のルール</h2>
+          <p class="en" aria-hidden="true">Rules</p>
+        </div>
+        <div class="sec-body">
+          <table class="slots">
+            <thead><tr><th scope="col">時間帯</th><th scope="col">判定する時刻</th></tr></thead>
+            <tbody>
+              <tr><td>朝</td><td>9:00〜12:00</td></tr>
+              <tr><td>昼</td><td>13:00〜19:00</td></tr>
+              <tr><td>夜</td><td>21:00〜24:00</td></tr>
+            </tbody>
+          </table>
+          <ul class="check">
+            <li>終日の予定がある日は、朝・昼・夜すべて NG にします。</li>
+            <li>朝・昼・夜すべて NG の日は、一覧に出しません。</li>
+            <li>判定に使うのは自分が所有しているカレンダーだけです（祝日カレンダーなどは対象外）。決めたカレンダーを外すこともできます。</li>
+          </ul>
         </div>
       </div>
     </section>
 
     <section>
       <div class="wrap">
-        <h2>質問・不具合の報告</h2>
-        <p>分かりにくいところや動かないところがあれば、<a href="https://github.com/shizaki-kanoto-lab/trpg_availability2notion/issues">GitHub の Issue</a> で気軽に教えてください。</p>
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.5 8-4.500M12 12v9"/></svg></span>
+          <h2>必要なもの</h2>
+          <p class="en" aria-hidden="true">Requirements</p>
+        </div>
+        <div class="sec-body">
+          <ul class="check">
+            <li>Google アカウント（予定を入れているカレンダー）</li>
+            <li>Notion アカウント（空き枠表を置くワークスペース）</li>
+            <li>通知先の Discord サーバー（任意。Webhook を作れる権限が必要です）</li>
+          </ul>
+          <p>どれも無料で使えます。コードを書く必要はなく、ファイルを Google Apps Script に置いて設定するだけです。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <h2>安全性について</h2>
+          <p class="en" aria-hidden="true">Safety</p>
+        </div>
+        <div class="sec-body">
+          <ul class="check">
+            <li>Notion のシークレットや Discord の Webhook URL は、自分の Apps Script の中にだけ保存します。作者を含め、ほかの人には送られません。</li>
+            <li>Web アプリは「自分のみ」がアクセスできる設定で公開します。カレンダーを読めるのは自分だけです。</li>
+            <li>Notion に書き込むのは、日付と朝・昼・夜の OK / NG だけです。予定のタイトルや中身は書き込みません。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg></span>
+          <h2>はじめかた</h2>
+          <p class="en" aria-hidden="true">Get started</p>
+        </div>
+        <div class="sec-body">
+          <ol class="setup">
+            <li>Google Apps Script で新しいプロジェクトを作り、<code>src/</code> の3つのファイルを置く</li>
+            <li><a href="https://ivory-wednesday-73f.notion.site/Notion-4151b663c48f817cb125fc3b5ff2ffac">空き枠表のテンプレート</a>を、自分の Notion に複製する</li>
+            <li>Notion でインテグレーションを作り、空き枠表に接続する</li>
+            <li>スクリプト プロパティに、Notion のシークレットとデータベース ID を登録する（Discord に通知するなら Webhook URL も）</li>
+            <li><code>checkConfig</code> を実行して、設定を確かめる</li>
+            <li>「自分のみ」がアクセスできる Web アプリとしてデプロイし、開いた画面から登録する</li>
+          </ol>
+          <div class="tip">
+            詳しい手順と設定項目の一覧は、<a href="https://github.com/shizaki-kanoto-lab/trpg_availability2notion#セットアップ">GitHub の README</a> にまとめています。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 10.500h8"/></svg></span>
+          <h2>質問・不具合の報告</h2>
+          <p class="en" aria-hidden="true">Contact</p>
+        </div>
+        <div class="sec-body">
+          <p>分かりにくいところや動かないところがあれば、<a href="https://github.com/shizaki-kanoto-lab/trpg_availability2notion/issues">GitHub の Issue</a> で気軽に教えてください。</p>
+        </div>
       </div>
     </section>
   </main>
